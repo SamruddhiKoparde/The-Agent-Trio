@@ -219,7 +219,7 @@ When the backend is unavailable, the frontend controller automatically falls bac
 **Step 1: Clone the repository**
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone (https://github.com/SamruddhiKoparde/The-Agent-Trio)
 cd agent-trio-event-planner
 ```
 
