@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Agent Trio — Multi-Agent AI Event Planner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">AGENT TRIO</span>
+        <div class="brand-text">
+          <h1>AI Event Planner</h1>
+          <p>Mastermind · Workhorse · Devil's Advocate</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="engine-pill" data-hook="engine-mode-badge">Engine: Local Standalone</span>
+        <button type="button" class="btn btn-secondary" data-action="open-prompts">View Agent Prompts</button>
+        <button type="button" class="btn btn-secondary" data-action="copy-markdown">Copy Markdown</button>
+        <button type="button" class="btn btn-secondary" data-action="download-markdown">Download .md</button>
+        <button type="button" class="btn btn-secondary" data-action="print-plan">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+
+    <!-- SECTION 1: EVENT INPUTS, DEMO PRESETS & CONSTRAINTS -->
+    <section class="card">
+      <div class="presets-bar">
+        <span class="presets-label">Quick Demo Presets:</span>
+        <button type="button" class="btn btn-small" data-preset="hackathon">College Hackathon (120 guests)</button>
+        <button type="button" class="btn btn-small" data-preset="workshop">Tech Workshop (60 guests)</button>
+        <button type="button" class="btn btn-small" data-preset="birthday">Outdoor Birthday Bash (40 guests)</button>
+        <button type="button" class="btn btn-small" data-preset="fest">College Cultural Fest (250 guests)</button>
+      </div>
+
+      <form data-hook="planner-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="eventSelect">Event Type</label>
+            <select id="eventSelect" data-input="event-select">
+              <option value="College Tech Workshop">College Tech Workshop</option>
+              <option value="College Fest / Cultural Night">College Fest / Cultural Night</option>
+              <option value="Hackathon / Coding Sprint">Hackathon / Coding Sprint</option>
+              <option value="Birthday Party">Birthday Party</option>
+              <option value="Corporate Seminar / Meetup">Corporate Seminar / Meetup</option>
+              <option value="Community / Charity Drive">Community / Charity Drive</option>
+              <option value="Other">Other (Specify...)</option>
+            </select>
+          </div>
+
+          <div class="field hidden" data-hook="custom-event-field">
+            <label for="customEventInput">Custom Event Name</label>
+            <input id="customEventInput" type="text" data-input="custom-event" placeholder="e.g., Robotics Expo, Farewell Dinner" />
+          </div>
+
+          <div class="field">
+            <label for="eventDate">Event Date</label>
+            <input id="eventDate" type="date" data-input="event-date" />
+          </div>
+
+          <div class="field">
+            <label for="startTime">Start Time</label>
+            <input id="startTime" type="time" value="10:00" data-input="start-time" />
+          </div>
+
+          <div class="field">
+            <label for="durationHours">Duration (Hours)</label>
+            <input id="durationHours" type="number" min="0.5" max="24" step="0.5" value="4" data-input="duration-hours" />
+          </div>
+
+          <div class="field">
+            <label for="currency">Currency</label>
+            <select id="currency" data-input="currency">
+              <option value="₹">INR (₹)</option>
+              <option value="$">USD ($)</option>
+              <option value="€">EUR (€)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="budget">Total Budget</label>
+            <input id="budget" type="number" min="100" step="100" value="15000" data-input="budget" />
+          </div>
+
+          <div class="field">
+            <label for="guests">Number of Guests</label>
+            <input id="guests" type="number" min="1" max="5000" value="60" data-input="guests" />
+          </div>
+
+          <div class="field">
+            <label for="venueType">Venue Setting</label>
+            <select id="venueType" data-input="venue-type">
+              <option value="Indoor">Indoor Hall / Room</option>
+              <option value="Outdoor">Outdoor / Open Ground</option>
+              <option value="Hybrid">Hybrid (In-Person + Stream)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chips-row">
+          <div class="chips" role="group" aria-label="Event Constraints">
+            <button type="button" class="chip active" data-constraint="veg" aria-pressed="true">Veg / Dietary Options</button>
+            <button type="button" class="chip" data-constraint="tight" aria-pressed="false">Tight Budget Mode</button>
+            <button type="button" class="chip active" data-constraint="av" aria-pressed="true">AV / Mic / Projector Heavy</button>
+            <button type="button" class="chip" data-constraint="firsttime" aria-pressed="false">First-Time Organizers</button>
+          </div>
+
+          <button type="submit" class="btn btn-primary" data-action="run-trio">Run Agent Trio & Generate Plan</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SECTION 2: 4-STAGE AGENT PIPELINE STATUS -->
+    <section class="pipeline-grid" aria-label="Agent Pipeline Status">
+      <article class="agent-card agent-mastermind">
+        <div class="agent-role">1. Mastermind</div>
+        <div class="agent-status" data-hook="status-mastermind">Ready to decompose steps & set rules.</div>
+      </article>
+
+      <article class="agent-card agent-workhorse">
+        <div class="agent-role">2. Workhorse (Draft → Revision)</div>
+        <div class="agent-status" data-hook="status-workhorse">Waiting for Mastermind's blueprint.</div>
+      </article>
+
+      <article class="agent-card agent-advocate">
+        <div class="agent-role">3. Devil's Advocate</div>
+        <div class="agent-status" data-hook="status-advocate">Audits math, timelines, bottlenecks & risks.</div>
+      </article>
+
+      <article class="agent-card agent-verified">
+        <div class="agent-role">4. Verified Plan</div>
+        <div class="agent-status" data-hook="status-verified">Ready to validate final output.</div>
+      </article>
+    </section>
+
+    <!-- SECTION 3: LIVE WHAT-IF STRESS TESTER -->
+    <section class="whatif-bar">
+      <div class="whatif-info">
+        <strong>Stress-Test "What-If" Tweaks:</strong>
+        <span>Watch the trio rebalance schedules, budgets & audits live</span>
+      </div>
+      <div class="whatif-actions">
+        <button type="button" class="btn btn-small" data-whatif="budget-cut">-20% Budget Cut</button>
+        <button type="button" class="btn btn-small" data-whatif="budget-boost">+25% Budget Boost</button>
+        <button type="button" class="btn btn-small" data-whatif="guest-surge">+50% Guest Surge</button>
+        <button type="button" class="btn btn-small" data-whatif="switch-outdoor">Switch to Outdoor</button>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SUMMARY METRICS -->
+    <section class="metrics-grid" data-hook="metrics-grid"></section>
+
+    <!-- SECTION 5: CORE DELIVERABLES (SCHEDULE, BUDGET, CHECKLIST) -->
+    <section class="deliverables-grid">
+      <!-- Verified Schedule -->
+      <article class="card">
+        <div class="card-header">
+          <h2>Verified Schedule</h2>
+          <span class="meta-badge" data-hook="schedule-badge"></span>
+        </div>
+        <div data-hook="schedule-container"></div>
+      </article>
+
+      <!-- Verified Budget Split -->
+      <article class="card">
+        <div class="card-header">
+          <h2>Budget Split</h2>
+          <span class="meta-badge" data-hook="budget-badge"></span>
+        </div>
+        <table class="budget-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th class="num">Share</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody data-hook="budget-tbody"></tbody>
+        </table>
+      </article>
+
+      <!-- Interactive Actionable Checklist -->
+      <article class="card">
+        <div class="card-header">
+          <h2>Actionable Checklist</h2>
+          <span class="meta-badge accent-green" data-hook="checklist-progress"></span>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="btn btn-small active-filter" data-filter="ALL">All</button>
+          <button type="button" class="btn btn-small" data-filter="Before Event">Before</button>
+          <button type="button" class="btn btn-small" data-filter="Setup">Setup</button>
+          <button type="button" class="btn btn-small" data-filter="During Event">During</button>
+        </div>
+        <div data-hook="checklist-container"></div>
+        <div class="add-task-row">
+          <input type="text" data-input="new-task" placeholder="Add custom checklist task..." />
+          <button type="button" class="btn btn-small" data-action="add-task">Add</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECTION 6: AGENT COLLABORATION LOG & BEFORE/AFTER DIFF -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Agent Trio Collaboration Log & Before/After Diff</h2>
+        <span class="meta-badge">Audit & Revision Proof</span>
+      </div>
+
+      <div class="trace-grid">
+        <div class="trace-box">
+          <h3 class="role-mastermind">1. Mastermind's Execution Plan</h3>
+          <ul class="trace-list" data-hook="mastermind-trace"></ul>
+        </div>
+
+        <div class="trace-box">
+          <h3 class="role-advocate">2. Devil's Advocate Critique (Draft 1 Audit)</h3>
+          <ul class="trace-list" data-hook="advocate-trace"></ul>
+        </div>
+
+        <div class="trace-box">
+          <h3 class="role-workhorse">3. Workhorse Revision & Fixes Applied</h3>
+          <ul class="trace-list" data-hook="revision-trace"></ul>
+        </div>
+      </div>
+
+      <div class="diff-section">
+        <h3 class="diff-heading">Before vs. After Diff (Draft 1 → Verified Final)</h3>
+        <div class="diff-grid" data-hook="before-after-diff"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- DOCUMENTED AGENT PROMPTS MODAL -->
+  <div class="modal-backdrop hidden" data-hook="prompts-modal">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="promptsModalTitle">
+      <div class="card-header">
+        <h2 id="promptsModalTitle">Documented Agent System Prompts</h2>
+        <button type="button" class="btn btn-small" data-action="close-prompts">Close</button>
+      </div>
+      <p class="modal-subtitle">
+        Structured role prompts governing Mastermind, Workhorse, and Devil's Advocate across the planning loop:
+      </p>
+
+      <h4 class="role-mastermind">1. Mastermind System Prompt</h4>
+      <pre>ROLE: Mastermind (Event Planning Strategist)
+INPUTS: event_type, date, start_time, duration_hours, budget, guest_count, venue_type, constraints[]
+TASK:
+1. Decompose the event into chronological phases anchored strictly to start_time + duration_hours.
+2. Scale registration/entry window to guest_count and detect meal-hour overlaps (Lunch 12:30-14:00, Dinner 19:30-21:30).
+3. Define budget allocation weights and flag venue/AV operational risks for Workhorse & Devil's Advocate.</pre>
+
+      <h4 class="role-workhorse">2. Workhorse System Prompt</h4>
+      <pre>ROLE: Workhorse (Execution & Revision Builder)
+INPUTS: User constraints + Mastermind blueprint + Devil's Advocate critique (on revision pass)
+TASK:
+1. Produce exact clock-time schedule slots fitting strictly within the event window plus T-45m setup.
+2. Allocate integer budget amounts summing to 100% of total_budget with a protected contingency reserve.
+3. Generate phase-tagged checklist tasks (Before Event, Setup, During Event).
+4. On Revision Pass: resolve all CRITICAL and ADVISORY issues flagged by Devil's Advocate and log every change.</pre>
+
+      <h4 class="role-advocate">3. Devil's Advocate System Prompt</h4>
+      <pre>ROLE: Devil's Advocate (Quantitative & Operational Auditor)
+INPUTS: Workhorse Draft 1 + User Constraints
+AUDIT CHECKS:
+1. Math & Per-Head Sanity: Does sum(budget) == budget? Is food/head realistic for duration?
+2. Meal Window Trap: Does the time span cross 12:30-14:00 (Lunch) or 19:30-21:30 (Dinner) without a meal slot?
+3. Crowd Throughput: Are registration/entry windows too short for guest_count?
+4. Pace & Venue Risk: Are there >2.5 hrs without a break, or missing rain/backup plans for Outdoor/AV events?
+OUTPUT: Severity-weighted issues (CRITICAL vs ADVISORY) + mandatory fix instructions.</pre>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION REGION -->
+  <div class="toast-region" data-hook="toast-region" aria-live="polite"></div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
